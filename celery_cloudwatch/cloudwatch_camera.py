@@ -6,7 +6,6 @@ import sys
 import traceback
 
 import boto3
-import six
 
 from .camera import Camera
 from .stats import Stats
@@ -90,9 +89,6 @@ class CloudWatchCamera(Camera):
     def _add_task_events(self, metrics, task_event_sent, task_event_started, task_event_succeeded, task_event_failed,
                          num_waiting_by_task, num_running_by_task, time_to_start, time_to_process):
         for task_name, dimensions in self.task_mapping.items():
-            metrics.add('CeleryEventSent', unit='Count', value=task_event_sent.get(task_name, 0), dimensions=dimensions)
-            metrics.add('CeleryEventStarted', unit='Count', value=task_event_started.get(task_name, 0), dimensions=dimensions)
-            metrics.add('CeleryEventSucceeded', unit='Count', value=task_event_succeeded.get(task_name, 0), dimensions=dimensions)
             metrics.add('CeleryEventFailed', unit='Count', value=task_event_failed.get(task_name, 0), dimensions=dimensions)
             metrics.add('CeleryNumWaiting', unit='Count', value=num_waiting_by_task.get(task_name, 0), dimensions=dimensions)
             metrics.add('CeleryNumRunning', unit='Count', value=num_running_by_task.get(task_name, 0), dimensions=dimensions)
@@ -110,9 +106,6 @@ class CloudWatchCamera(Camera):
 
         for task_group in self.task_groups:
             dimensions = task_group['dimensions']
-            waiting = 0
-            running = 0
-            completed = 0
             failed = 0
             num_waiting = 0
             num_running = 0
@@ -131,9 +124,6 @@ class CloudWatchCamera(Camera):
                 task_names = task_group['tasks']
 
             for task_name in task_names:
-                waiting += task_event_sent.get(task_name, 0)
-                running += task_event_started.get(task_name, 0)
-                completed += task_event_succeeded.get(task_name, 0)
                 failed += task_event_failed.get(task_name, 0)
                 num_waiting += num_waiting_by_task.get(task_name, 0)
                 num_running += num_running_by_task.get(task_name, 0)
@@ -148,9 +138,6 @@ class CloudWatchCamera(Camera):
                         running_time = Stats()
                     running_time += task_run_time
 
-            metrics.add('CeleryEventSent', unit='Count', value=waiting, dimensions=dimensions)
-            metrics.add('CeleryEventStarted', unit='Count', value=running, dimensions=dimensions)
-            metrics.add('CeleryEventSucceeded', unit='Count', value=completed, dimensions=dimensions)
             metrics.add('CeleryEventFailed', unit='Count', value=failed, dimensions=dimensions)
             metrics.add('CeleryNumWaiting', unit='Count', value=num_waiting, dimensions=dimensions)
             metrics.add('CeleryNumRunning', unit='Count', value=num_running, dimensions=dimensions)
@@ -248,7 +235,7 @@ class Metric(object):
     @staticmethod
     def _walk_dimensions(dimensions):
         for name, values in dimensions.items():
-            if isinstance(values, six.string_types):
+            if isinstance(values, str):
                 yield name, values
             else:
                 for value in values:
