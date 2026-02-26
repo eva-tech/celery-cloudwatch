@@ -4,11 +4,8 @@ Monitor your [celery](http://www.celeryproject.org/) application from within [AW
 
 ## Metrics
 
-The following events are tallied per task:
+The following event is tallied per task:
 
- * CeleryEventSent
- * CeleryEventStarted
- * CeleryEventSucceeded
  * CeleryEventFailed
 
 You can then see how many tasks/day, tasks/week etc are being completed.

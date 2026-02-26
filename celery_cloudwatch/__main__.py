@@ -2,13 +2,12 @@ import argparse
 import os
 import voluptuous as v
 import yaml
-import six
 import logging
 import logging.config
 
 from . import TaskMonitor
 
-v_str = v.Any(*six.string_types)
+v_str = str
 
 config_schema = v.Schema({
     v.Optional('ccwatch', default={}): v.Schema({
