@@ -1,3 +1,7 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
 name = "celery-cloudwatch"
 version = "2.0.0"
@@ -14,5 +18,5 @@ ccwatch = "celery_cloudwatch.__main__:main"
 
 [dependency-groups]
 dev = [
-    "pytest==5.4.1",
+    "pytest",
 ]
